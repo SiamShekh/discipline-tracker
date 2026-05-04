@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-const PROTECTED = ["/dashboard", "/summary"];
+const PROTECTED = ["/dashboard", "/summary", "/todos", "/reflections"];
 const AUTH_PAGES = ["/login", "/register"];
 
 export function middleware(req) {
@@ -25,5 +25,12 @@ export function middleware(req) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/summary/:path*", "/login", "/register"],
+  matcher: [
+    "/dashboard/:path*",
+    "/summary/:path*",
+    "/todos/:path*",
+    "/reflections/:path*",
+    "/login",
+    "/register",
+  ],
 };

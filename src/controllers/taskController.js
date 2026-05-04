@@ -6,6 +6,7 @@ import {
   createTask,
   updateTask,
   deleteTask,
+  searchTasks,
 } from "@/services/taskService";
 import { ok, created, ApiError } from "@/middlewares/errorHandler";
 
@@ -13,6 +14,30 @@ export async function list(req) {
   const auth = requireAuth();
   await connectDB();
   const { searchParams } = new URL(req.url);
+
+  // If any pagination/filter param is present, return a paginated list.
+  const isPaginated =
+    searchParams.has("page") ||
+    searchParams.has("limit") ||
+    searchParams.has("status") ||
+    searchParams.has("type") ||
+    searchParams.has("q") ||
+    searchParams.has("from") ||
+    searchParams.has("to");
+
+  if (isPaginated) {
+    const result = await searchTasks(auth.id, {
+      page: searchParams.get("page"),
+      limit: searchParams.get("limit"),
+      status: searchParams.get("status"),
+      type: searchParams.get("type"),
+      q: searchParams.get("q"),
+      from: searchParams.get("from"),
+      to: searchParams.get("to"),
+    });
+    return ok(result);
+  }
+
   const date = searchParams.get("date") || undefined;
   const tasks = await listTasksByDate(auth.id, date);
   return ok({ tasks });

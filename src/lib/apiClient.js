@@ -32,6 +32,13 @@ export const api = {
 
   // Tasks
   listTasks: (date) => request(`/api/tasks${date ? `?date=${date}` : ""}`),
+  searchTasks: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") qs.set(k, v);
+    });
+    return request(`/api/tasks?${qs.toString()}`);
+  },
   createTask: (body) =>
     request("/api/tasks", { method: "POST", body: JSON.stringify(body) }),
   updateTask: (id, body) =>
@@ -44,8 +51,17 @@ export const api = {
   // Reflections
   getReflection: (date) =>
     request(`/api/reflections${date ? `?date=${date}` : ""}`),
+  searchReflections: (params = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "") qs.set(k, v);
+    });
+    return request(`/api/reflections?${qs.toString()}`);
+  },
   saveReflection: (body) =>
     request("/api/reflections", { method: "POST", body: JSON.stringify(body) }),
+  deleteReflection: (id) =>
+    request(`/api/reflections/${id}`, { method: "DELETE" }),
 
   // Stats
   todayStats: () => request("/api/stats"),

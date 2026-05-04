@@ -56,3 +56,54 @@ export async function deleteTask(userId, taskId) {
   if (task) await recomputeStatsForDate(userId, task.date);
   return task;
 }
+
+/**
+ * Paginated, filterable task search across all dates.
+ * Filters: status (all|completed|pending), type (all|fixed|custom),
+ *          q (title contains, case-insensitive), from/to (YYYY-MM-DD).
+ */
+export async function searchTasks(userId, opts = {}) {
+  const page = Math.max(1, parseInt(opts.page, 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(opts.limit, 10) || 20));
+  const skip = (page - 1) * limit;
+
+  const filter = { userId };
+
+  if (opts.status === "completed") filter.isCompleted = true;
+  else if (opts.status === "pending") filter.isCompleted = false;
+
+  if (opts.type === "fixed") filter.isFixed = true;
+  else if (opts.type === "custom") filter.isFixed = false;
+
+  if (opts.from || opts.to) {
+    filter.date = {};
+    if (opts.from) filter.date.$gte = opts.from;
+    if (opts.to) filter.date.$lte = opts.to;
+  }
+
+  if (opts.q && opts.q.trim()) {
+    filter.title = {
+      $regex: opts.q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+      $options: "i",
+    };
+  }
+
+  const [items, total] = await Promise.all([
+    Task.find(filter)
+      .sort({ date: -1, createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Task.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
+}

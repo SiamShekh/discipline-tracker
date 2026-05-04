@@ -12,7 +12,9 @@ import { toast } from "sonner";
 
 const links = [
   { href: "/dashboard", label: "Dashboard" },
-  { href: "/summary", label: "Weekly Summary" },
+  { href: "/todos", label: "Tasks" },
+  { href: "/reflections", label: "Reflections" },
+  { href: "/summary", label: "Summary" },
 ];
 
 export function Navbar() {
